@@ -147,12 +147,30 @@ export default function Home() {
   const [pendingApproval, setPendingApproval] = useState(null);
   const [approvalLoading, setApprovalLoading] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState(null);
+  const [creditDelta, setCreditDelta] = useState(null);
+  const prevCreditsRef = useRef(null);
 
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
   const [uploadedImage, setUploadedImage] = useState(null);
   const [imageUploading, setImageUploading] = useState(false);
   const [imageDescription, setImageDescription] = useState("");
+
+  useEffect(() => {
+    const currentCredits = currentUser?.credits;
+    if (typeof currentCredits !== "number") return;
+    if (
+      typeof prevCreditsRef.current === "number" &&
+      prevCreditsRef.current !== currentCredits
+    ) {
+      const diff = currentCredits - prevCreditsRef.current;
+      setCreditDelta(diff);
+      const timer = setTimeout(() => setCreditDelta(null), 2200);
+      prevCreditsRef.current = currentCredits;
+      return () => clearTimeout(timer);
+    }
+    prevCreditsRef.current = currentCredits;
+  }, [currentUser?.credits]);
 
   const syncCreditsFromResponse = async (response) => {
     if (typeof response?.remainingCredits === "number") {
@@ -673,13 +691,38 @@ export default function Home() {
             {/* Credits Quick Pill */}
             <Link
               to="/pricing"
-              className="hidden items-center gap-2 rounded-xl border border-amber-400/25 bg-gradient-to-r from-amber-500/10 to-orange-500/10 px-3 py-1.5 text-xs text-amber-100 transition hover:border-amber-400/50 sm:inline-flex"
+              className="relative hidden items-center gap-2 rounded-xl border border-amber-400/25 bg-gradient-to-r from-amber-500/10 to-orange-500/10 px-3 py-1.5 text-xs text-amber-100 transition hover:border-amber-400/50 sm:inline-flex"
             >
               <Coins size={14} className="text-amber-300" />
-              <span className="font-mono font-semibold">
+              <motion.span
+                key={currentUser?.credits ?? 0}
+                initial={{ scale: 1.2, color: "#fde68a" }}
+                animate={{ scale: 1, color: "#fef3c7" }}
+                transition={{ duration: 0.35 }}
+                className="font-mono font-semibold"
+              >
                 {Number(currentUser?.credits ?? 0).toLocaleString("en-IN")}
-              </span>
+              </motion.span>
               <span className="text-amber-200/70">credits</span>
+
+              <AnimatePresence>
+                {creditDelta !== null && (
+                  <motion.span
+                    key={`delta-${currentUser?.credits}-${creditDelta}`}
+                    initial={{ opacity: 0, y: 6, scale: 0.85 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.85 }}
+                    transition={{ duration: 0.25 }}
+                    className={`ml-1 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                      creditDelta < 0
+                        ? "bg-rose-500/25 text-rose-200"
+                        : "bg-emerald-500/25 text-emerald-200"
+                    }`}
+                  >
+                    {creditDelta > 0 ? `+${creditDelta}` : creditDelta}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </Link>
 
             {/* Navigation Menu */}
