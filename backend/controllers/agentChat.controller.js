@@ -105,10 +105,10 @@ export const chatWithAgent = async (req, res) => {
         },
       });
     }
-      await deductCredits({
-          userId,
-          credits: 10,
-        });
+    const creditResult = await deductCredits({
+      userId,
+      credits: 10,
+    });
     return res.status(200).json({
       success: true,
       data: {
@@ -118,6 +118,7 @@ export const chatWithAgent = async (req, res) => {
         requiresApproval: false,
         reply: result.reply,
         model: result.model,
+        remainingCredits: creditResult.remainingCredits,
       },
     });
   } catch (error) {
@@ -201,10 +202,10 @@ export const approveEmail = async (req, res) => {
         },
       });
     }
- await deductCredits({
-          userId,
-          credits: 15,
-        });
+    const creditResult = await deductCredits({
+      userId,
+      credits: 15,
+    });
     return res.status(200).json({
       success: true,
       data: {
@@ -213,6 +214,7 @@ export const approveEmail = async (req, res) => {
         requiresApproval: false,
         reply: result.reply,
         model: result.model,
+        remainingCredits: creditResult.remainingCredits,
       },
     });
   } catch (error) {

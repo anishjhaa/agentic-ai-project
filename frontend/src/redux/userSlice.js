@@ -25,8 +25,14 @@ const authSlice = createSlice({
       state.loading = false;
       state.error = null;
     },
+
+    updateCredits: (state, action) => {
+      if (state.user && typeof action.payload === "number") {
+        state.user.credits = action.payload;
+      }
+    },
   },
 });
 
-export const { setUser, clearUser } = authSlice.actions;
+export const { setUser, clearUser, updateCredits } = authSlice.actions;
 export default authSlice.reducer;

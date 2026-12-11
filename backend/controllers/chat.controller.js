@@ -55,8 +55,8 @@ export const chatWithAI = async (req, res) => {
       }
     );
       
-       await deductCredits({
-      userId:req.user._id,
+    const creditResult = await deductCredits({
+      userId: req.user._id,
       credits: 5,
     });
     const lastMessage = result.messages.at(-1);
@@ -66,6 +66,7 @@ export const chatWithAI = async (req, res) => {
       data: {
         threadId: conversationId,
         reply: lastMessage.content,
+        remainingCredits: creditResult.remainingCredits,
       },
     });
   } catch (error) {

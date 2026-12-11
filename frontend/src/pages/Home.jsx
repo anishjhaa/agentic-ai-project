@@ -39,7 +39,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useDispatch, useSelector } from "react-redux";
-import { clearUser } from "@/redux/userSlice";
+import { clearUser, updateCredits } from "@/redux/userSlice";
 import { BrandLogo, BrandMark } from "@/components/BrandLogo";
 import { AmbientBackground } from "@/components/AmbientBackground";
 
@@ -407,6 +407,10 @@ export default function Home() {
       const resolvedThreadId = response?.threadId ?? threadId;
       if (resolvedThreadId) setThreadId(resolvedThreadId);
 
+      if (typeof response?.remainingCredits === "number") {
+        dispatch(updateCredits(response.remainingCredits));
+      }
+
       if (
         (response?.requiresApproval || response?.interrupted) &&
         createApprovalFromResponse(response, agentId, resolvedThreadId)
@@ -467,6 +471,9 @@ export default function Home() {
       }
 
       setPendingApproval(null);
+      if (typeof response?.remainingCredits === "number") {
+        dispatch(updateCredits(response.remainingCredits));
+      }
       setMessages((previous) => [
         ...previous,
         {
