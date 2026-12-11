@@ -15,10 +15,24 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const normalizeOrigin = (url) => (url ? url.replace(/\/+$/, "") : "");
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://agenticai-5fiw.onrender.com",
+  normalizeOrigin(process.env.CLIENT_URL),
+  normalizeOrigin(process.env.FRONTEND_URL),
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
-    credentials:true
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
+    credentials: true,
   })
 );
 app.use(express.json());
