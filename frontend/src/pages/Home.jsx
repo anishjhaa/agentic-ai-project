@@ -39,7 +39,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useDispatch, useSelector } from "react-redux";
-import { clearUser, updateCredits } from "@/redux/userSlice";
+import { clearUser, setUser, updateCredits } from "@/redux/userSlice";
+import api from "@/api";
 import { BrandLogo, BrandMark } from "@/components/BrandLogo";
 import { AmbientBackground } from "@/components/AmbientBackground";
 
@@ -152,6 +153,19 @@ export default function Home() {
   const [uploadedImage, setUploadedImage] = useState(null);
   const [imageUploading, setImageUploading] = useState(false);
   const [imageDescription, setImageDescription] = useState("");
+
+  const syncCreditsFromResponse = async (response) => {
+    if (typeof response?.remainingCredits === "number") {
+      dispatch(updateCredits(response.remainingCredits));
+      return;
+    }
+    try {
+      const { data } = await api.get("/api/auth/me");
+      if (data?.user) dispatch(setUser(data.user));
+    } catch {
+      // Ignore silent credit refresh failure
+    }
+  };
 
   const focusPromptInput = () => {
     requestAnimationFrame(() => {
@@ -407,9 +421,7 @@ export default function Home() {
       const resolvedThreadId = response?.threadId ?? threadId;
       if (resolvedThreadId) setThreadId(resolvedThreadId);
 
-      if (typeof response?.remainingCredits === "number") {
-        dispatch(updateCredits(response.remainingCredits));
-      }
+      await syncCreditsFromResponse(response);
 
       if (
         (response?.requiresApproval || response?.interrupted) &&
@@ -471,9 +483,7 @@ export default function Home() {
       }
 
       setPendingApproval(null);
-      if (typeof response?.remainingCredits === "number") {
-        dispatch(updateCredits(response.remainingCredits));
-      }
+      await syncCreditsFromResponse(response);
       setMessages((previous) => [
         ...previous,
         {

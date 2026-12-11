@@ -26,6 +26,8 @@ import {
 import { Separator } from "@/components/ui/separator";
 
 import { toast } from "sonner";
+import { useDispatch } from "react-redux";
+import { setUser } from "@/redux/userSlice";
 import api from "@/api";
 import { BrandLogo } from "@/components/BrandLogo";
 import { AmbientBackground } from "@/components/AmbientBackground";
@@ -104,6 +106,7 @@ const loadRazorpayScript = () => {
 };
 
 function Pricing() {
+  const dispatch = useDispatch();
   const [loadingPlan, setLoadingPlan] = useState(null);
 
   const handlePurchase = async (planId) => {
@@ -164,6 +167,13 @@ function Pricing() {
             toast.success(
               verifyData.message || "Payment verified successfully!"
             );
+
+            try {
+              const { data: meData } = await api.get("/api/auth/me");
+              if (meData?.user) dispatch(setUser(meData.user));
+            } catch {
+              // Ignore silent refresh error
+            }
           } catch (error) {
             toast.error(
               error.response?.data?.message ||
